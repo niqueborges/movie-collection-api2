@@ -15,8 +15,17 @@ export class ReviewsService {
         @InjectRepository(Movie)
         private readonly moviesRepository: Repository<Movie>
     ) { }
+    
+    async create(createReviewDto: CreateReviewDto, userId: string): Promise<Review> {
 
-   async create(createReviewDto: CreateReviewDto, userId: string): Promise<Review> {
+        const movieExists = await this.moviesRepository.findOne({
+            where: { id: createReviewDto.movieId }
+        });
+
+        if (!movieExists) {
+            throw new BadRequestException('Movie not found.');
+        }
+
         const existingReview = await this.findOneByUserIdAndMovieId(userId, createReviewDto.movieId);
 
         if (existingReview) {
@@ -27,7 +36,7 @@ export class ReviewsService {
 
         const review = this.reviewsRepository.create({ ...createReviewDto, userId });
         const savedReview = await this.reviewsRepository.save(review);
-        await this.recalculateAverageRating(createReviewDto.movieId); 
+        await this.recalculateAverageRating(createReviewDto.movieId);
         return savedReview;
     }
 
@@ -42,28 +51,28 @@ export class ReviewsService {
 
     async update(id: string, updateReviewDto: UpdateReviewDto, userId: string): Promise<Review> {
         const existingReview = await this.findOneById(id);
-        
+
         if (existingReview.userId !== userId) {
             throw new BadRequestException('You can only update your own reviews.');
         }
-        
+
         await this.reviewsRepository.update(id, updateReviewDto);
         await this.recalculateAverageRating(existingReview.movieId);
         return this.findOneById(id);
-    }  
+    }
 
     async remove(id: string, userId: string): Promise<void> {
         const existingReview = await this.findOneById(id);
-        
+
         if (existingReview.userId !== userId) {
             throw new BadRequestException('You can only delete your own reviews.');
         }
-        
+
         await this.reviewsRepository.delete(id);
-        await this.recalculateAverageRating(existingReview.movieId); 
+        await this.recalculateAverageRating(existingReview.movieId);
     }
 
-    async recalculateAverageRating(movieId: string): Promise<void   > {
+    async recalculateAverageRating(movieId: string): Promise<void> {
         const reviews = await this.reviewsRepository.find({
             where: { movieId },
         });
@@ -77,7 +86,7 @@ export class ReviewsService {
         }
 
         await this.moviesRepository.update(movieId, {
-            averageRating: averageRating, 
+            averageRating: averageRating,
             totalReviews: totalReviews,
         });
     }
