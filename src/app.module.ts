@@ -24,8 +24,8 @@ import { MoviesModule } from './movies/movies.module';
         password: config.get<string>('DATABASE_PASSWORD'),
         database: config.get<string>('DATABASE_NAME'),
         entities: [__dirname + '/**/*.entity{.ts,.js}'],
-        // Disabled in production to prevent accidental schema overrides
-        synchronize: process.env.NODE_ENV !== 'production',
+        // Sincronismo desativado por questões de segurança (usar migrations)
+        synchronize: false,
         logging: false,
       }),
     }),
