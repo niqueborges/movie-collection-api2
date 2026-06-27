@@ -40,13 +40,33 @@ export class ReviewsService {
         return savedReview;
     }
 
-    async findAllByUserId(userId: string): Promise<Review[]> {
-        return this.reviewsRepository.find({
+    async findAllByUserId( userId: string, page: number = 1, limit: number = 10
+    ): Promise<{ data: Review[]; total: number; page: number; lastPage: number }> {
+
+        const validPage = Math.max(1, page);
+        const validLimit = Math.max(1, limit);
+        const skip = (validPage - 1) * validLimit;
+
+        const [reviews, total] = await this.reviewsRepository.findAndCount({
             where: { userId },
             relations: {
                 movie: true,
             },
+            take: validLimit, 
+            skip: skip,       
+            order: {
+                id: 'DESC',   
+            }
         });
+
+        const lastPage = Math.ceil(total / validLimit);
+
+        return {
+            data: reviews,
+            total,
+            page: validPage,
+            lastPage,
+        };
     }
 
     async update(id: string, updateReviewDto: UpdateReviewDto, userId: string): Promise<Review> {
