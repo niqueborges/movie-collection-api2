@@ -14,6 +14,7 @@ import {
   UseInterceptors,
   UploadedFile,
   Logger,
+  BadRequestException,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags, ApiConsumes, ApiBody } from '@nestjs/swagger';
@@ -101,7 +102,15 @@ export class MoviesController {
   @Post('import')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(FileInterceptor('file', {
+    limits: { fileSize: 5 * 1024 * 1024 },
+    fileFilter: (req, file, cb) => {
+      if (!file.mimetype.match(/csv|json/)) {
+        return cb(new BadRequestException('Apenas arquivos CSV ou JSON são suportados'), false);
+      }
+      cb(null, true);
+    }
+  }))
   @ApiConsumes('multipart/form-data')
   @ApiBody({
     schema: {
