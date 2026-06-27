@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsEnum, IsInt, IsOptional, IsString, Min } from 'class-validator';
+import { IsEnum, IsInt, IsOptional, IsString, Min, Max } from 'class-validator';
 
 export enum SortMovieBy {
   TITLE = 'title',
@@ -25,6 +25,7 @@ export class QueryMovieDto {
   @IsOptional()
   @IsInt()
   @Min(1)
+  @Max(100)
   @Transform(({ value }) => parseInt(value, 10))
   limit?: number = 10;
 
