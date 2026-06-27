@@ -8,6 +8,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { Movie } from '../../movies/entities/movie.entity';
+import { User } from '../../users/entities/user.entity';
 
 @Entity('watchlist')
 export class Watchlist {
@@ -23,6 +24,10 @@ export class Watchlist {
   @ManyToOne(() => Movie, { eager: false, onDelete: 'CASCADE' })
   @JoinColumn({ name: 'movie_id' })
   movie: Movie;
+
+  @ManyToOne(() => User, { eager: false, onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'user_id' })
+  user: User;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
