@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsEnum, IsInt, IsOptional, IsString, Min } from 'class-validator';
+import { IsEnum, IsInt, IsOptional, IsString, Min, Max } from 'class-validator';
 
 export enum SortMovieBy {
   TITLE = 'title',
@@ -25,6 +25,7 @@ export class QueryMovieDto {
   @IsOptional()
   @IsInt()
   @Min(1)
+  @Max(100)
   @Transform(({ value }) => parseInt(value, 10))
   limit?: number = 10;
 
@@ -44,12 +45,19 @@ export class QueryMovieDto {
   @Transform(({ value }) => parseInt(value, 10))
   releaseYear?: number;
 
-  @ApiPropertyOptional({ description: 'Sort by a specific field', enum: SortMovieBy })
+  @ApiPropertyOptional({
+    description: 'Sort by a specific field',
+    enum: SortMovieBy,
+  })
   @IsOptional()
   @IsEnum(SortMovieBy)
   sortBy?: SortMovieBy;
 
-  @ApiPropertyOptional({ description: 'Sort order', enum: SortOrder, default: SortOrder.ASC })
+  @ApiPropertyOptional({
+    description: 'Sort order',
+    enum: SortOrder,
+    default: SortOrder.ASC,
+  })
   @IsOptional()
   @IsEnum(SortOrder)
   order?: SortOrder = SortOrder.ASC;
