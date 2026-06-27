@@ -1,10 +1,11 @@
-import { Injectable, NotFoundException, Logger } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreateMovieDto } from './dto/create-movie.dto';
 import { UpdateMovieDto } from './dto/update-movie.dto';
 import { QueryMovieDto } from './dto/query-movie.dto';
 import { Movie } from './entities/movie.entity';
+import { MovieFileParser } from './utils/file-parser.util';
 
 @Injectable()
 export class MoviesService {
@@ -76,5 +77,28 @@ export class MoviesService {
     this.logger.log(`Attempting to remove movie with ID: ${id}`);
     const movie = await this.findOne(id);
     await this.moviesRepository.remove(movie);
+  }
+
+  async importMovies(file: Express.Multer.File): Promise<{ imported: number }> {
+    this.logger.log(`Starting movie import from file: ${file.originalname}`);
+    const moviesData = MovieFileParser.parse(file);
+
+    let importedCount = 0;
+    for (const data of moviesData) {
+      // Basic validation and mapping
+      const dto = new CreateMovieDto();
+      dto.title = data.title;
+      dto.description = data.description;
+      dto.releaseYear = parseInt(data.releaseYear, 10);
+      dto.genre = data.genre;
+      dto.durationSeconds = parseInt(data.durationSeconds, 10);
+
+      if (dto.title && dto.description && !isNaN(dto.releaseYear) && dto.genre && !isNaN(dto.durationSeconds)) {
+        await this.create(dto);
+        importedCount++;
+      }
+    }
+
+    return { imported: importedCount };
   }
 }
