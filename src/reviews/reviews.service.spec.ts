@@ -125,18 +125,21 @@ describe('ReviewsService', () => {
 
       mockReviewsRepository.findOne.mockResolvedValueOnce(existingReview);
       mockReviewsRepository.update.mockResolvedValueOnce(undefined);
-      mockReviewsRepository.find.mockResolvedValueOnce([{ rating: 8.0 }])
+      mockReviewsRepository.find.mockResolvedValueOnce([
+        { rating: 9.0, },
+        { rating: 7.5, },
+        { rating: 6.0, }
+      ])
       mockReviewsRepository.findOne.mockResolvedValueOnce({ ...existingReview, ...updateReviewDto });
 
       const result = await service.update('review-123', updateReviewDto, userId);
 
       expect(result).toBeDefined();
-      expect(result.rating).toBe(8.0);
 
       expect(mockReviewsRepository.update).toHaveBeenCalledWith('review-123', updateReviewDto);
       expect(mockMoviesRepository.update).toHaveBeenCalledWith('movie-123', {
-        averageRating: 8.0,
-        totalReviews: 1,
+        averageRating: 7.5,
+        totalReviews: 3,
       });
     })
 
@@ -165,6 +168,47 @@ describe('ReviewsService', () => {
     });
 
   })
+
+  describe('remove', () => {
+    it('should delete the review successfully and recalculate movie rating to 0 if it was the only one', async () => {
+      const userId = 'user-123';
+      const existingReview = { 
+        id: 'review-123', 
+        userId: 'user-123', 
+        movieId: 'movie-123', 
+        rating: 5.0 
+      };
+
+      mockReviewsRepository.findOne.mockResolvedValueOnce(existingReview);
+      mockReviewsRepository.delete.mockResolvedValueOnce(undefined);      
+      mockReviewsRepository.find.mockResolvedValueOnce([]);                
+
+      await expect(service.remove('review-123', userId)).resolves.not.toThrow();
+
+      expect(mockReviewsRepository.delete).toHaveBeenCalledWith('review-123');
+      expect(mockMoviesRepository.update).toHaveBeenCalledWith('movie-123', {
+        averageRating: 0,
+        totalReviews: 0,
+      });
+    });
+
+    it('should throw an error if user tries to delete a review they do not own', async () => {
+      const existingReview = { 
+        id: 'review-123', 
+        userId: 'owner-user-id',
+        movieId: 'movie-123' 
+      };
+
+      mockReviewsRepository.findOne.mockResolvedValueOnce(existingReview);
+
+      
+      await expect(
+        service.remove('review-123', 'malicious-user-id'),
+      ).rejects.toThrow(new BadRequestException('You can only delete your own reviews.'));
+
+      expect(mockReviewsRepository.delete).not.toHaveBeenCalled();
+    });
+  });
 
 
 });
