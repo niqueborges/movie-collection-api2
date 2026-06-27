@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, HttpCode, HttpStatus, UseGuards, Req } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, HttpCode, HttpStatus, UseGuards, Req, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ReviewsService } from './reviews.service';
 import { CreateReviewDto } from './dto/create-review.dto';
@@ -12,7 +12,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 @UseGuards(JwtAuthGuard)
 @ApiBearerAuth()
 export class ReviewsController {
-  constructor(private readonly reviewsService: ReviewsService) {}
+  constructor(private readonly reviewsService: ReviewsService) { }
 
   @Post()
   @ApiOperation({ summary: 'Create or update a movie review (upsert)' })
@@ -25,11 +25,25 @@ export class ReviewsController {
 
   @Get('me')
   @ApiOperation({ summary: 'List all reviews from the authenticated user' })
-  @ApiResponse({ status: 200, description: 'User reviews returned successfully', type: [ResponseReviewDto] })
+  @ApiResponse({ status: 200, description: 'User reviews returned successfully' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
-  async findMyReviews(@Req() req: any): Promise<ResponseReviewDto[]> {
-    const reviews = await this.reviewsService.findAllByUserId(req.user.id);
-    return ReviewMapper.toResponseList(reviews);
+  async findMyReviews(
+    @Req() req: any,
+    @Query('page') page?: string,   
+    @Query('limit') limit?: string, 
+  ): Promise<{ data: ResponseReviewDto[]; total: number; page: number; lastPage: number }> {
+
+    const pageNumber = page ? parseInt(page, 10) : 1;
+    const limitNumber = limit ? parseInt(limit, 10) : 10;
+
+    const paginatedReviews = await this.reviewsService.findAllByUserId(req.user.id, pageNumber, limitNumber);
+
+    return {
+      data: ReviewMapper.toResponseList(paginatedReviews.data),
+      total: paginatedReviews.total,
+      page: paginatedReviews.page,
+      lastPage: paginatedReviews.lastPage,
+    };
   }
 
   @Patch(':id')
