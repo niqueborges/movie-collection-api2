@@ -3,7 +3,7 @@ import { ClassSerializerInterceptor, ValidationPipe, Logger } from '@nestjs/comm
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
-
+import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
@@ -22,6 +22,8 @@ async function bootstrap() {
     new LoggingInterceptor(),
     new ClassSerializerInterceptor(app.get(Reflector)),
   );
+
+  app.useGlobalFilters(new GlobalExceptionFilter());
 
   const config = new DocumentBuilder()
     .setTitle('Movie Collection API')
