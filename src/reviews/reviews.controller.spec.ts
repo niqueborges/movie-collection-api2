@@ -2,8 +2,6 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { UnauthorizedException, BadRequestException } from '@nestjs/common'
 import { ReviewsController } from './reviews.controller';
 import { ReviewsService } from './reviews.service';
-import { ReviewMapper } from './mappers/review-mapper.dto';
-import { create } from 'domain';
 
 describe('ReviewsController', () => {
     let controller: ReviewsController;
