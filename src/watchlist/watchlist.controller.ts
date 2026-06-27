@@ -10,12 +10,20 @@ import {
   Request,
   UseGuards,
 } from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 
 import { WatchlistService } from './watchlist.service';
 import { CreateWatchlistDto } from './dto/create-watchlist.dto';
 import { PaginationWatchlistDto } from './dto/pagination-watchlist.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
+@ApiTags('watchlist')
+@ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
 @Controller('watchlist')
 export class WatchlistController {
@@ -26,6 +34,9 @@ export class WatchlistController {
   ) {}
 
   @Post()
+  @ApiOperation({ summary: 'Add a movie to the authenticated user watchlist' })
+  @ApiResponse({ status: 201, description: 'Movie added to watchlist successfully' })
+  @ApiResponse({ status: 409, description: 'Movie already exists in watchlist' })
   addMovie(
     @Request() req,
     @Body() body: CreateWatchlistDto,
@@ -35,6 +46,8 @@ export class WatchlistController {
   }
 
   @Get()
+  @ApiOperation({ summary: 'List all movies in the authenticated user watchlist' })
+  @ApiResponse({ status: 200, description: 'Watchlist returned successfully' })
   findAll(
     @Request() req,
     @Query() query: PaginationWatchlistDto,
@@ -44,6 +57,9 @@ export class WatchlistController {
   }
 
   @Delete(':movieId')
+  @ApiOperation({ summary: 'Remove a movie from the authenticated user watchlist' })
+  @ApiResponse({ status: 200, description: 'Movie removed successfully' })
+  @ApiResponse({ status: 404, description: 'Movie not found in watchlist' })
   removeMovie(
     @Request() req,
     @Param('movieId') movieId: string,
