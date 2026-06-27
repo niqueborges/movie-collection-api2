@@ -15,7 +15,7 @@ export class ReviewsService {
         @InjectRepository(Movie)
         private readonly moviesRepository: Repository<Movie>
     ) { }
-    
+
     async create(createReviewDto: CreateReviewDto, userId: string): Promise<Review> {
 
         const movieExists = await this.moviesRepository.findOne({

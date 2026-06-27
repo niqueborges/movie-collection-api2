@@ -59,10 +59,10 @@ describe('ReviewsService', () => {
       const userId = 'user-123';
 
       mockMoviesRepository.findOne.mockResolvedValueOnce({ id: 'movie-123' });
-      mockReviewsRepository.findOne.mockResolvedValueOnce(null); 
+      mockReviewsRepository.findOne.mockResolvedValueOnce(null);
       mockReviewsRepository.create.mockReturnValue(createReviewDto);
       mockReviewsRepository.save.mockResolvedValueOnce({ id: 'review-123', ...createReviewDto, userId });
-      mockReviewsRepository.find.mockResolvedValueOnce([{ rating: 4.5 }]); 
+      mockReviewsRepository.find.mockResolvedValueOnce([{ rating: 4.5 }]);
 
       const result = await service.create(createReviewDto, userId);
 
@@ -78,7 +78,7 @@ describe('ReviewsService', () => {
       const createReviewDto = { rating: 5.0, comment: 'Updated comment!', movieId: 'movie-123' };
       const userId = 'user-123';
       const existingReview = { id: 'review-old-uuid', rating: 3.0, comment: 'Old comment', userId, movieId: 'movie-123' };
-      
+
       mockMoviesRepository.findOne.mockResolvedValueOnce({ id: 'movie-123' });
       mockReviewsRepository.findOne.mockResolvedValueOnce(existingReview); // busca duplicidade
       mockReviewsRepository.update.mockResolvedValueOnce(undefined);
@@ -101,10 +101,70 @@ describe('ReviewsService', () => {
       await expect(service.create(createReviewDto, userId)).rejects.toThrow(
         new BadRequestException('Movie not found.')
       );
-      
+
       expect(mockReviewsRepository.save).not.toHaveBeenCalled();
     });
   });
 
-  
+
+
+  describe('update', () => {
+
+    it('should update a review and recalculate movie riting', async () => {
+      const updateReviewDto = { rating: 8.0, comment: 'Filme muito bom!' };
+      const userId = 'user-123';
+
+      // Como a review estava no banco ANTES da atualização
+      const existingReview = {
+        id: 'review-123',
+        rating: 5.0,
+        comment: 'Mais ou menos',
+        userId: 'user-123',
+        movieId: 'movie-123'
+      };
+
+      mockReviewsRepository.findOne.mockResolvedValueOnce(existingReview);
+      mockReviewsRepository.update.mockResolvedValueOnce(undefined);
+      mockReviewsRepository.find.mockResolvedValueOnce([{ rating: 8.0 }])
+      mockReviewsRepository.findOne.mockResolvedValueOnce({ ...existingReview, ...updateReviewDto });
+
+      const result = await service.update('review-123', updateReviewDto, userId);
+
+      expect(result).toBeDefined();
+      expect(result.rating).toBe(8.0);
+
+      expect(mockReviewsRepository.update).toHaveBeenCalledWith('review-123', updateReviewDto);
+      expect(mockMoviesRepository.update).toHaveBeenCalledWith('movie-123', {
+        averageRating: 8.0,
+        totalReviews: 1,
+      });
+    })
+
+    it('should throw an error if the review does not exist', async () => {
+      const updateReviewDto = { rating: 4.0 };
+
+      mockReviewsRepository.findOne.mockResolvedValueOnce(null)
+
+      await expect(service.update('review-inexistente', updateReviewDto, 'user-123'))
+        .rejects.toThrow(new BadRequestException('Review not found.'));
+
+      expect(mockReviewsRepository.update).not.toHaveBeenCalled();
+    });
+
+    it('should throw an error if user tries to update a review they do not own', async () => {
+      const updateReviewDto = { rating: 3.0 };
+      const existingReview = { id: 'review-123', userId: 'owner-user-id', movieId: 'movie-123' };
+
+      mockReviewsRepository.findOne.mockResolvedValueOnce(existingReview);
+
+      await expect(
+        service.update('review-123', updateReviewDto, 'malicious-user-id'),
+      ).rejects.toThrow(new BadRequestException('You can only update your own reviews.'));
+
+      expect(mockReviewsRepository.update).not.toHaveBeenCalled();
+    });
+
+  })
+
+
 });
