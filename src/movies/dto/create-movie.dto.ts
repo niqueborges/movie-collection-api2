@@ -22,6 +22,7 @@ export class CreateMovieDto {
   })
   @IsString()
   @IsNotEmpty()
+  @MaxLength(1000)
   description: string;
 
   @ApiProperty({
