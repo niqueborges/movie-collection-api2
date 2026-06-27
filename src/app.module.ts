@@ -5,7 +5,9 @@ import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
+import { MoviesModule } from './movies/movies.module';
 import { ReviewsModule } from './reviews/reviews.module';
+import { WatchlistModule } from './watchlist/watchlist.module';
 
 @Module({
   imports: [
@@ -37,7 +39,9 @@ import { ReviewsModule } from './reviews/reviews.module';
 
     AuthModule,
     UsersModule,
+    MoviesModule,
     ReviewsModule,
+    WatchlistModule,
   ],
   providers: [
     {
