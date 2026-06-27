@@ -76,7 +76,7 @@ export class MoviesService {
   async remove(id: string): Promise<void> {
     this.logger.log(`Attempting to remove movie with ID: ${id}`);
     const movie = await this.findOne(id);
-    await this.moviesRepository.softRemove(movie);
+    await this.moviesRepository.remove(movie);
   }
 
   async importMovies(file: Express.Multer.File): Promise<{ imported: number }> {

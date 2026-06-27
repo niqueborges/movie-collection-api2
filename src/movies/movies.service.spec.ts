@@ -12,7 +12,7 @@ describe('MoviesService', () => {
     create: jest.fn(),
     save: jest.fn(),
     findOne: jest.fn(),
-    softRemove: jest.fn(),
+    remove: jest.fn(),
     createQueryBuilder: jest.fn(),
     merge: jest.fn(),
   };
@@ -54,13 +54,13 @@ describe('MoviesService', () => {
   });
 
   describe('remove', () => {
-    it('should soft delete a movie', async () => {
+    it('should hard delete a movie to trigger cascade', async () => {
       const mockMovie = { id: 'uuid', title: 'Inception' };
       mockMovieRepository.findOne.mockResolvedValue(mockMovie);
-      mockMovieRepository.softRemove.mockResolvedValue(mockMovie);
+      mockMovieRepository.remove.mockResolvedValue(mockMovie);
 
       await service.remove('uuid');
-      expect(mockMovieRepository.softRemove).toHaveBeenCalledWith(mockMovie);
+      expect(mockMovieRepository.remove).toHaveBeenCalledWith(mockMovie);
     });
   });
 
