@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, HttpCode, HttpStatus, UseGuards, Req, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, HttpCode, HttpStatus, UseGuards, Req, Query, Logger } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ReviewsService } from './reviews.service';
 import { CreateReviewDto } from './dto/create-review.dto';
@@ -12,29 +12,28 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 @UseGuards(JwtAuthGuard)
 @ApiBearerAuth()
 export class ReviewsController {
-  constructor(private readonly reviewsService: ReviewsService) { }
+  private readonly logger = new Logger(ReviewsController.name);
+
+  constructor(private readonly reviewsService: ReviewsService) {}
 
   @Post()
-  @ApiOperation({ summary: 'Create or update a movie review (upsert)' })
-  @ApiResponse({ status: 201, description: 'Review processed successfully', type: ResponseReviewDto })
-  @ApiResponse({ status: 401, description: 'Unauthorized' })
   async create(@Body() createReviewDto: CreateReviewDto, @Req() req: any): Promise<ResponseReviewDto> {
+    this.logger.log(`User ${req.user.id} is creating/updating a review for movie ${createReviewDto.movieId}`);
+    
     const review = await this.reviewsService.create(createReviewDto, req.user.id);
     return ReviewMapper.toResponse(review);
   }
 
   @Get('me')
-  @ApiOperation({ summary: 'List all reviews from the authenticated user' })
-  @ApiResponse({ status: 200, description: 'User reviews returned successfully' })
-  @ApiResponse({ status: 401, description: 'Unauthorized' })
   async findMyReviews(
     @Req() req: any,
-    @Query('page') page?: string,   
-    @Query('limit') limit?: string, 
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
   ): Promise<{ data: ResponseReviewDto[]; total: number; page: number; lastPage: number }> {
-
     const pageNumber = page ? parseInt(page, 10) : 1;
     const limitNumber = limit ? parseInt(limit, 10) : 10;
+
+    this.logger.log(`User ${req.user.id} requested their reviews paginated (Page: ${pageNumber}, Limit: ${limitNumber})`);
 
     const paginatedReviews = await this.reviewsService.findAllByUserId(req.user.id, pageNumber, limitNumber);
 
@@ -47,26 +46,22 @@ export class ReviewsController {
   }
 
   @Patch(':id')
-  @ApiOperation({ summary: 'Update an owned review' })
-  @ApiResponse({ status: 200, description: 'Review updated successfully', type: ResponseReviewDto })
-  @ApiResponse({ status: 401, description: 'Unauthorized' })
-  @ApiResponse({ status: 400, description: 'Validation error or user is not the owner' })
   async update(
     @Param('id') id: string,
     @Body() updateReviewDto: UpdateReviewDto,
     @Req() req: any,
   ): Promise<ResponseReviewDto> {
+    this.logger.log(`User ${req.user.id} is updating review ${id}`);
+
     const updatedReview = await this.reviewsService.update(id, updateReviewDto, req.user.id);
     return ReviewMapper.toResponse(updatedReview);
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Delete an owned review' })
-  @ApiResponse({ status: 204, description: 'Review removed successfully' })
-  @ApiResponse({ status: 401, description: 'Unauthorized' })
-  @ApiResponse({ status: 400, description: 'User is not the owner' })
   async remove(@Param('id') id: string, @Req() req: any): Promise<void> {
+    this.logger.log(`User ${req.user.id} is deleting review ${id}`);
+    
     await this.reviewsService.remove(id, req.user.id);
   }
 }

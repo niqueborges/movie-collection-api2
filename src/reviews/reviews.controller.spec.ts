@@ -38,34 +38,34 @@ describe('ReviewsController', () => {
     });
 
     describe('create', () => {
-    const userId = 'user-123';
-    const createReviewDto = { rating: 5, comment: 'Ótimo filme!', movieId: 'movie-1' };
-    const mockRequest = { user: { id: userId } };
+        const userId = 'user-123';
+        const createReviewDto = { rating: 5, comment: 'Ótimo filme!', movieId: 'movie-1' };
+        const mockRequest = { user: { id: userId } };
 
-    it('should create or update a review successfully (201 Created)', async () => {
-      const mockCreatedReview = { id: 'review-123', ...createReviewDto, userId };
-      
-      mockReviewsService.create.mockResolvedValueOnce(mockCreatedReview);
+        it('should create or update a review successfully (201 Created)', async () => {
+            const mockCreatedReview = { id: 'review-123', ...createReviewDto, userId };
 
-      const result = await controller.create(createReviewDto, mockRequest);
+            mockReviewsService.create.mockResolvedValueOnce(mockCreatedReview);
 
-      expect(result).toBeDefined();
-      expect(service.create).toHaveBeenCalledWith(createReviewDto, userId);
-      expect(result.comment).toBe('Ótimo filme!');
+            const result = await controller.create(createReviewDto, mockRequest);
+
+            expect(result).toBeDefined();
+            expect(service.create).toHaveBeenCalledWith(createReviewDto, userId);
+            expect(result.comment).toBe('Ótimo filme!');
+        });
+
+        it('should throw UnauthorizedException if user is not authorized (401)', async () => {
+            mockReviewsService.create.mockRejectedValueOnce(
+                new UnauthorizedException('Unauthorized access.')
+            );
+
+            await expect(
+                controller.create(createReviewDto, mockRequest)
+            ).rejects.toThrow(new UnauthorizedException('Unauthorized access.'));
+
+            expect(service.create).toHaveBeenCalledWith(createReviewDto, userId);
+        });
     });
-
-    it('should throw UnauthorizedException if user is not authorized (401)', async () => {
-      mockReviewsService.create.mockRejectedValueOnce(
-        new UnauthorizedException('Unauthorized access.')
-      );
-
-      await expect(
-        controller.create(createReviewDto, mockRequest)
-      ).rejects.toThrow(new UnauthorizedException('Unauthorized access.'));
-
-      expect(service.create).toHaveBeenCalledWith(createReviewDto, userId);
-    });
-  });
 
     describe('findMyReviews', () => {
         it('should return paginated user reviews successfully', async () => {
