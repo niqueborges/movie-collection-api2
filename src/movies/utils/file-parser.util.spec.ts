@@ -1,12 +1,11 @@
 import { BadRequestException } from '@nestjs/common';
 import { MovieFileParser } from './file-parser.util';
-import * as Papa from 'papaparse';
 
 describe('MovieFileParser', () => {
   it('should throw error if no file provided', () => {
-    expect(() => MovieFileParser.parse(null as any)).toThrow(
-      new BadRequestException('No file provided'),
-    );
+    expect(() =>
+      MovieFileParser.parse(null as unknown as Express.Multer.File),
+    ).toThrow(new BadRequestException('No file provided'));
   });
 
   it('should parse valid JSON', () => {
@@ -35,9 +34,9 @@ describe('MovieFileParser', () => {
       buffer: Buffer.from('invalid-json'),
     };
 
-    expect(() => MovieFileParser.parse(mockFile as Express.Multer.File)).toThrow(
-      new BadRequestException('Invalid JSON format'),
-    );
+    expect(() =>
+      MovieFileParser.parse(mockFile as Express.Multer.File),
+    ).toThrow(new BadRequestException('Invalid JSON format'));
   });
 
   it('should parse valid CSV', () => {
@@ -57,7 +56,9 @@ describe('MovieFileParser', () => {
       buffer: Buffer.from('Some text'),
     };
 
-    expect(() => MovieFileParser.parse(mockFile as Express.Multer.File)).toThrow(
+    expect(() =>
+      MovieFileParser.parse(mockFile as Express.Multer.File),
+    ).toThrow(
       new BadRequestException('Unsupported file format. Use CSV or JSON'),
     );
   });
@@ -68,9 +69,9 @@ describe('MovieFileParser', () => {
       buffer: Buffer.from('title,genre\n"Inception,Sci-Fi'),
     };
 
-    expect(() => MovieFileParser.parse(mockFile as Express.Multer.File)).toThrow(
-      new BadRequestException('Invalid CSV format'),
-    );
+    expect(() =>
+      MovieFileParser.parse(mockFile as Express.Multer.File),
+    ).toThrow(new BadRequestException('Invalid CSV format'));
   });
 
   it('should throw error if file has no extension', () => {
@@ -79,7 +80,9 @@ describe('MovieFileParser', () => {
       buffer: Buffer.from('Some text'),
     };
 
-    expect(() => MovieFileParser.parse(mockFile as Express.Multer.File)).toThrow(
+    expect(() =>
+      MovieFileParser.parse(mockFile as Express.Multer.File),
+    ).toThrow(
       new BadRequestException('Unsupported file format. Use CSV or JSON'),
     );
   });

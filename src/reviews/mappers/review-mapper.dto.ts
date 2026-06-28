@@ -5,7 +5,7 @@ export class ReviewMapper {
   static toResponse(entity: Review): ResponseReviewDto {
     return {
       id: entity.id,
-      rating: Number(entity.rating), 
+      rating: Number(entity.rating),
       comment: entity.comment,
       createdAt: entity.createdAt,
       user: {

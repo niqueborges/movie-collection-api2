@@ -17,7 +17,8 @@ import { UsersModule } from '../users/users.module';
       useFactory: (config: ConfigService) => ({
         secret: config.get<string>('JWT_SECRET')!,
         signOptions: {
-          expiresIn: (config.get<string>('JWT_EXPIRATION') ?? '1d') as any,
+          expiresIn: (config.get<string>('JWT_EXPIRATION') ??
+            '1d') as import('@nestjs/jwt').JwtSignOptions['expiresIn'],
         },
       }),
     }),

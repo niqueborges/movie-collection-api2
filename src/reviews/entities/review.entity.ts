@@ -1,18 +1,18 @@
-import { 
-  Entity, 
-  PrimaryGeneratedColumn, 
-  Column, 
-  CreateDateColumn, 
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
   UpdateDateColumn,
   Index,
   ManyToOne,
-  JoinColumn
+  JoinColumn,
 } from 'typeorm';
-import { User } from '../../users/entities/user.entity'; 
-import { Movie } from '../../movies/entities/movie.entity'; 
+import { User } from '../../users/entities/user.entity';
+import { Movie } from '../../movies/entities/movie.entity';
 
 @Entity('reviews')
-@Index(['userId', 'movieId'], { unique: true }) 
+@Index(['userId', 'movieId'], { unique: true })
 export class Review {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
@@ -36,7 +36,6 @@ export class Review {
   @ManyToOne(() => Movie, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'movie_id' })
   movie!: Movie;
-
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;

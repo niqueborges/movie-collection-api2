@@ -4,7 +4,6 @@ import { AuthService } from './auth.service';
 
 describe('AuthController', () => {
   let controller: AuthController;
-  let service: AuthService;
 
   const mockAuthService = {
     register: jest.fn(),
@@ -23,7 +22,6 @@ describe('AuthController', () => {
     }).compile();
 
     controller = module.get<AuthController>(AuthController);
-    service = module.get<AuthService>(AuthService);
   });
 
   it('should be defined', () => {
@@ -40,7 +38,10 @@ describe('AuthController', () => {
   });
 
   it('should call authService.register', async () => {
-    const dto = { email: 'test@test.com', password: '123' } as any;
+    const dto = {
+      email: 'test@test.com',
+      password: '123',
+    } as unknown as import('./dto/register.dto').RegisterDto;
     mockAuthService.register.mockResolvedValue({ access_token: 'token' });
 
     const result = await controller.register(dto);

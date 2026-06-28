@@ -4,7 +4,6 @@ import { MoviesService } from './movies.service';
 
 describe('MoviesController', () => {
   let controller: MoviesController;
-  let service: MoviesService;
 
   const mockMoviesService = {
     create: jest.fn(),
@@ -27,7 +26,6 @@ describe('MoviesController', () => {
     }).compile();
 
     controller = module.get<MoviesController>(MoviesController);
-    service = module.get<MoviesService>(MoviesService);
     jest.clearAllMocks();
   });
 
@@ -37,7 +35,10 @@ describe('MoviesController', () => {
 
   describe('create', () => {
     it('should call moviesService.create and return mapped dto', async () => {
-      const dto = { title: 'Test', releaseYear: 2020 } as any;
+      const dto = {
+        title: 'Test',
+        releaseYear: 2020,
+      } as unknown as import('./dto/create-movie.dto').CreateMovieDto;
       const movieEntity = { id: 'uuid', title: 'Test', releaseYear: 2020 };
       mockMoviesService.create.mockResolvedValue(movieEntity);
 
@@ -49,8 +50,13 @@ describe('MoviesController', () => {
 
   describe('findAll', () => {
     it('should call moviesService.findAll and return paginated data', async () => {
-      mockMoviesService.findAll.mockResolvedValue({ data: [{ id: '1', title: 'T' }], total: 1, page: 1, limit: 10 });
-      const result = await controller.findAll({} as any);
+      mockMoviesService.findAll.mockResolvedValue({
+        data: [{ id: '1', title: 'T' }],
+        total: 1,
+        page: 1,
+        limit: 10,
+      });
+      const result = await controller.findAll({});
       expect(mockMoviesService.findAll).toHaveBeenCalledWith({});
       expect(result.data).toHaveLength(1);
     });
@@ -67,9 +73,16 @@ describe('MoviesController', () => {
 
   describe('update', () => {
     it('should call moviesService.update', async () => {
-      mockMoviesService.update.mockResolvedValue({ id: 'uuid', title: 'Updated' });
-      const result = await controller.update('uuid', { title: 'Updated' } as any);
-      expect(mockMoviesService.update).toHaveBeenCalledWith('uuid', { title: 'Updated' });
+      mockMoviesService.update.mockResolvedValue({
+        id: 'uuid',
+        title: 'Updated',
+      });
+      const result = await controller.update('uuid', {
+        title: 'Updated',
+      });
+      expect(mockMoviesService.update).toHaveBeenCalledWith('uuid', {
+        title: 'Updated',
+      });
       expect(result.title).toEqual('Updated');
     });
   });
@@ -85,7 +98,9 @@ describe('MoviesController', () => {
   describe('importMovies', () => {
     it('should call moviesService.importMovies', async () => {
       mockMoviesService.importMovies.mockResolvedValue({ imported: 5 });
-      const result = await controller.importMovies({} as any);
+      const result = await controller.importMovies(
+        {} as unknown as Express.Multer.File,
+      );
       expect(mockMoviesService.importMovies).toHaveBeenCalled();
       expect(result.imported).toEqual(5);
     });

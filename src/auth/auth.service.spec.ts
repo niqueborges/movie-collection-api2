@@ -50,7 +50,10 @@ describe('AuthService', () => {
       });
       mockJwtService.sign.mockReturnValue('jwt-token');
 
-      const result = await service.register({ email: 'test@test.com', password: '123' } as any);
+      const result = await service.register({
+        email: 'test@test.com',
+        password: '123',
+      } as unknown as import('./dto/register.dto').RegisterDto);
       expect(mockUsersService.create).toHaveBeenCalled();
       expect(result.access_token).toBe('jwt-token');
       expect(result.user.id).toBe('uuid');

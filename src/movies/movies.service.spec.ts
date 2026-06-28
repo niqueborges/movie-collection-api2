@@ -77,7 +77,9 @@ describe('MoviesService', () => {
       mockMovieRepository.create.mockReturnValue(savedMovie);
       mockMovieRepository.save.mockResolvedValue(savedMovie);
 
-      const result = await service.create(dto as any);
+      const result = await service.create(
+        dto as unknown as import('./dto/create-movie.dto').CreateMovieDto,
+      );
       expect(result).toEqual(savedMovie);
       expect(mockMovieRepository.save).toHaveBeenCalledWith(savedMovie);
     });
@@ -94,9 +96,7 @@ describe('MoviesService', () => {
           .fn()
           .mockResolvedValue([[{ id: '1', title: 'Test' }], 1]),
       };
-      mockMovieRepository.createQueryBuilder.mockReturnValue(
-        mockQueryBuilder as any,
-      );
+      mockMovieRepository.createQueryBuilder.mockReturnValue(mockQueryBuilder);
 
       const result = await service.findAll({
         page: 1,
@@ -117,10 +117,18 @@ describe('MoviesService', () => {
         take: jest.fn().mockReturnThis(),
         getManyAndCount: jest.fn().mockResolvedValue([[], 0]),
       };
-      mockMovieRepository.createQueryBuilder.mockReturnValue(mockQueryBuilder as any);
+      mockMovieRepository.createQueryBuilder.mockReturnValue(mockQueryBuilder);
 
-      await service.findAll({ page: 1, limit: 10, sortBy: 'title', order: 'ASC' });
-      expect(mockQueryBuilder.orderBy).toHaveBeenCalledWith('movie.title', 'ASC');
+      await service.findAll({
+        page: 1,
+        limit: 10,
+        sortBy: 'title',
+        order: 'ASC',
+      });
+      expect(mockQueryBuilder.orderBy).toHaveBeenCalledWith(
+        'movie.title',
+        'ASC',
+      );
     });
   });
 
@@ -129,8 +137,8 @@ describe('MoviesService', () => {
       const mockMovie = { id: 'uuid', title: 'Old' };
       const dto = { title: 'New' };
       mockMovieRepository.findOne.mockResolvedValue(mockMovie);
-      mockMovieRepository.merge.mockImplementation((obj, updates) =>
-        Object.assign(obj, updates),
+      mockMovieRepository.merge.mockImplementation(
+        (obj: Movie, updates: Partial<Movie>) => Object.assign(obj, updates),
       );
       mockMovieRepository.save.mockResolvedValue({ ...mockMovie, ...dto });
 
@@ -143,10 +151,24 @@ describe('MoviesService', () => {
     it('should parse file and create valid movies', async () => {
       const mockFile = {} as Express.Multer.File;
       const parseSpy = jest.spyOn(MovieFileParser, 'parse').mockReturnValue([
-        { title: 'A', description: 'B', releaseYear: '2020', genre: 'C', durationSeconds: '120' },
-        { title: 'Invalid', description: 'B', releaseYear: 'NaN', genre: 'C', durationSeconds: '120' } // Should be skipped
+        {
+          title: 'A',
+          description: 'B',
+          releaseYear: '2020',
+          genre: 'C',
+          durationSeconds: '120',
+        },
+        {
+          title: 'Invalid',
+          description: 'B',
+          releaseYear: 'NaN',
+          genre: 'C',
+          durationSeconds: '120',
+        }, // Should be skipped
       ]);
-      const createSpy = jest.spyOn(service, 'create').mockResolvedValue({ id: '1' } as any);
+      const createSpy = jest
+        .spyOn(service, 'create')
+        .mockResolvedValue({ id: '1' } as unknown as Movie);
 
       const result = await service.importMovies(mockFile);
       expect(result.imported).toBe(1);

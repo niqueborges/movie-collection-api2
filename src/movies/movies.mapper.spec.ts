@@ -31,7 +31,7 @@ describe('MoviesMapper', () => {
   it('should map list of entities to list of dtos', () => {
     const movieEntity = new Movie();
     movieEntity.id = 'uuid';
-    
+
     const dtoList = MoviesMapper.toDtoList([movieEntity]);
     expect(dtoList).toHaveLength(1);
     expect(dtoList[0].id).toBe('uuid');

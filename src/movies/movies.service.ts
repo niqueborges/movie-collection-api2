@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
+import { Injectable, NotFoundException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreateMovieDto } from './dto/create-movie.dto';
@@ -23,8 +23,16 @@ export class MoviesService {
   }
 
   async findAll(queryDto: QueryMovieDto) {
-    const { page = 1, limit = 10, title, genre, releaseYear, sortBy, order } = queryDto;
-    
+    const {
+      page = 1,
+      limit = 10,
+      title,
+      genre,
+      releaseYear,
+      sortBy,
+      order,
+    } = queryDto;
+
     const query = this.moviesRepository.createQueryBuilder('movie');
 
     if (title) {
@@ -87,13 +95,31 @@ export class MoviesService {
     for (const data of moviesData) {
       // Basic validation and mapping
       const dto = new CreateMovieDto();
-      dto.title = data.title;
-      dto.description = data.description;
-      dto.releaseYear = parseInt(data.releaseYear, 10);
-      dto.genre = data.genre;
-      dto.durationSeconds = parseInt(data.durationSeconds, 10);
+      dto.title = typeof data.title === 'string' ? data.title : '';
+      dto.description =
+        typeof data.description === 'string' ? data.description : '';
 
-      if (dto.title && dto.description && !isNaN(dto.releaseYear) && dto.genre && !isNaN(dto.durationSeconds)) {
+      const rawReleaseYear = data.releaseYear;
+      dto.releaseYear =
+        typeof rawReleaseYear === 'string' || typeof rawReleaseYear === 'number'
+          ? parseInt(String(rawReleaseYear), 10)
+          : NaN;
+
+      dto.genre = typeof data.genre === 'string' ? data.genre : '';
+
+      const rawDuration = data.durationSeconds;
+      dto.durationSeconds =
+        typeof rawDuration === 'string' || typeof rawDuration === 'number'
+          ? parseInt(String(rawDuration), 10)
+          : NaN;
+
+      if (
+        dto.title &&
+        dto.description &&
+        !isNaN(dto.releaseYear) &&
+        dto.genre &&
+        !isNaN(dto.durationSeconds)
+      ) {
         await this.create(dto);
         importedCount++;
       }

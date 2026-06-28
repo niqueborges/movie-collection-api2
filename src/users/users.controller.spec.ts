@@ -4,7 +4,6 @@ import { UsersService } from './users.service';
 
 describe('UsersController', () => {
   let controller: UsersController;
-  let service: UsersService;
 
   const mockUsersService = {
     findById: jest.fn(),
@@ -23,7 +22,6 @@ describe('UsersController', () => {
     }).compile();
 
     controller = module.get<UsersController>(UsersController);
-    service = module.get<UsersService>(UsersService);
   });
 
   it('should be defined', () => {
@@ -48,11 +46,18 @@ describe('UsersController', () => {
       const mockUser = { id: 'uuid', name: 'Updated', email: 'test@test.com' };
       mockUsersService.update.mockResolvedValue(mockUser);
 
-      const result = await controller.updateProfile({ user: { id: 'uuid' } }, { name: 'Updated' } as any);
+      const result = await controller.updateProfile(
+        { user: { id: 'uuid' } },
+        {
+          name: 'Updated',
+        },
+      );
 
       expect(result.id).toEqual(mockUser.id);
       expect(result.name).toEqual(mockUser.name);
-      expect(mockUsersService.update).toHaveBeenCalledWith('uuid', { name: 'Updated' });
+      expect(mockUsersService.update).toHaveBeenCalledWith('uuid', {
+        name: 'Updated',
+      });
     });
   });
 });

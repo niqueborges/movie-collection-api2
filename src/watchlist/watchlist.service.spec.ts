@@ -38,7 +38,14 @@ describe('WatchlistService', () => {
     it('should add a movie to watchlist successfully', async () => {
       const userId = 'user-123';
       const movieId = 'movie-123';
-      const saved = { id: 'wl-1', userId, movieId, movie: null, createdAt: new Date(), updatedAt: new Date() };
+      const saved = {
+        id: 'wl-1',
+        userId,
+        movieId,
+        movie: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
 
       mockRepository.findOne.mockResolvedValue(null);
       mockRepository.create.mockReturnValue(saved);
@@ -46,20 +53,33 @@ describe('WatchlistService', () => {
 
       const result = await service.addMovie(userId, movieId);
 
-      expect(mockRepository.findOne).toHaveBeenCalledWith({ where: { userId, movieId } });
+      expect(mockRepository.findOne).toHaveBeenCalledWith({
+        where: { userId, movieId },
+      });
       expect(result).toHaveProperty('id');
     });
 
     it('should throw ConflictException if movie already in watchlist', async () => {
       mockRepository.findOne.mockResolvedValue({ id: 'wl-1' });
 
-      await expect(service.addMovie('user-123', 'movie-123')).rejects.toThrow(ConflictException);
+      await expect(service.addMovie('user-123', 'movie-123')).rejects.toThrow(
+        ConflictException,
+      );
     });
   });
 
   describe('findAll', () => {
     it('should return paginated watchlist', async () => {
-      const items = [{ id: 'wl-1', userId: 'user-123', movieId: 'movie-123', movie: null, createdAt: new Date(), updatedAt: new Date() }];
+      const items = [
+        {
+          id: 'wl-1',
+          userId: 'user-123',
+          movieId: 'movie-123',
+          movie: null,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+      ];
       mockRepository.findAndCount.mockResolvedValue([items, 1]);
 
       const result = await service.findAll('user-123', 1, 10);
@@ -85,7 +105,9 @@ describe('WatchlistService', () => {
     it('should throw NotFoundException if movie not in watchlist', async () => {
       mockRepository.findOne.mockResolvedValue(null);
 
-      await expect(service.removeMovie('user-123', 'movie-123')).rejects.toThrow(NotFoundException);
+      await expect(
+        service.removeMovie('user-123', 'movie-123'),
+      ).rejects.toThrow(NotFoundException);
     });
   });
 });

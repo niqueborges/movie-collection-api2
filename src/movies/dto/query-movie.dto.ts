@@ -18,7 +18,7 @@ export class QueryMovieDto {
   @IsOptional()
   @IsInt()
   @Min(1)
-  @Transform(({ value }) => parseInt(value, 10))
+  @Transform(({ value }: { value: string }) => parseInt(value, 10))
   page?: number = 1;
 
   @ApiPropertyOptional({ description: 'Number of items per page', default: 10 })
@@ -26,7 +26,7 @@ export class QueryMovieDto {
   @IsInt()
   @Min(1)
   @Max(100)
-  @Transform(({ value }) => parseInt(value, 10))
+  @Transform(({ value }: { value: string }) => parseInt(value, 10))
   limit?: number = 10;
 
   @ApiPropertyOptional({ description: 'Search by partial title' })
@@ -42,7 +42,7 @@ export class QueryMovieDto {
   @ApiPropertyOptional({ description: 'Filter by release year' })
   @IsOptional()
   @IsInt()
-  @Transform(({ value }) => parseInt(value, 10))
+  @Transform(({ value }: { value: string }) => parseInt(value, 10))
   releaseYear?: number;
 
   @ApiPropertyOptional({

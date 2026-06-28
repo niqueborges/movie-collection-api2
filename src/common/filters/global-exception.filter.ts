@@ -25,7 +25,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     const exceptionResponse =
       exception instanceof HttpException ? exception.getResponse() : null;
 
-    if (status === HttpStatus.INTERNAL_SERVER_ERROR) {
+    if (status === Number(HttpStatus.INTERNAL_SERVER_ERROR)) {
       this.logger.error(
         `[${request.method}] ${request.url} - ${
           exception instanceof Error ? exception.message : 'Unknown error'
@@ -48,7 +48,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         timestamp: new Date().toISOString(),
         path: request.url,
         message:
-          status === HttpStatus.INTERNAL_SERVER_ERROR
+          status === Number(HttpStatus.INTERNAL_SERVER_ERROR)
             ? 'Internal server error'
             : (exception as Error).message || 'An error occurred',
       });

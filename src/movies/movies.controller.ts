@@ -3,7 +3,6 @@ import {
   Get,
   Post,
   Body,
-  Patch,
   Param,
   Delete,
   Query,
@@ -17,13 +16,19 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags, ApiConsumes, ApiBody } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+  ApiConsumes,
+  ApiBody,
+} from '@nestjs/swagger';
 import { MoviesService } from './movies.service';
 import { CreateMovieDto } from './dto/create-movie.dto';
 import { UpdateMovieDto } from './dto/update-movie.dto';
 import { QueryMovieDto } from './dto/query-movie.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { Movie } from './entities/movie.entity';
 import { MovieResponseDto } from './dto/movie-response.dto';
 import { MoviesMapper } from './movies.mapper';
 
@@ -41,7 +46,11 @@ export class MoviesController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Register a new movie' })
-  @ApiResponse({ status: 201, description: 'Movie successfully created', type: MovieResponseDto })
+  @ApiResponse({
+    status: 201,
+    description: 'Movie successfully created',
+    type: MovieResponseDto,
+  })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   async create(@Body() createMovieDto: CreateMovieDto) {
     this.logger.log(`Received request to create a movie`);
@@ -62,7 +71,11 @@ export class MoviesController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Get specific movie details' })
-  @ApiResponse({ status: 200, description: 'Movie returned successfully', type: MovieResponseDto })
+  @ApiResponse({
+    status: 200,
+    description: 'Movie returned successfully',
+    type: MovieResponseDto,
+  })
   @ApiResponse({ status: 404, description: 'Movie not found' })
   async findOne(@Param('id') id: string) {
     const movie = await this.moviesService.findOne(id);
@@ -76,10 +89,17 @@ export class MoviesController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Update movie information' })
-  @ApiResponse({ status: 200, description: 'Movie updated successfully', type: MovieResponseDto })
+  @ApiResponse({
+    status: 200,
+    description: 'Movie updated successfully',
+    type: MovieResponseDto,
+  })
   @ApiResponse({ status: 404, description: 'Movie not found' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
-  async update(@Param('id') id: string, @Body() updateMovieDto: UpdateMovieDto) {
+  async update(
+    @Param('id') id: string,
+    @Body() updateMovieDto: UpdateMovieDto,
+  ) {
     const movie = await this.moviesService.update(id, updateMovieDto);
     return MoviesMapper.toDto(movie);
   }
@@ -102,15 +122,22 @@ export class MoviesController {
   @Post('import')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
-  @UseInterceptors(FileInterceptor('file', {
-    limits: { fileSize: 5 * 1024 * 1024 },
-    fileFilter: (req, file, cb) => {
-      if (!file.mimetype.match(/csv|json/)) {
-        return cb(new BadRequestException('Apenas arquivos CSV ou JSON são suportados'), false);
-      }
-      cb(null, true);
-    }
-  }))
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: 5 * 1024 * 1024 },
+      fileFilter: (req, file, cb) => {
+        if (!file.mimetype.match(/csv|json/)) {
+          return cb(
+            new BadRequestException(
+              'Apenas arquivos CSV ou JSON são suportados',
+            ),
+            false,
+          );
+        }
+        cb(null, true);
+      },
+    }),
+  )
   @ApiConsumes('multipart/form-data')
   @ApiBody({
     schema: {

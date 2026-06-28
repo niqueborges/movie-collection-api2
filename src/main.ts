@@ -1,6 +1,10 @@
 import { NestFactory, Reflector } from '@nestjs/core';
 import helmet from 'helmet';
-import { ClassSerializerInterceptor, ValidationPipe, Logger } from '@nestjs/common';
+import {
+  ClassSerializerInterceptor,
+  ValidationPipe,
+  Logger,
+} from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
@@ -9,7 +13,9 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   app.use(helmet());
-  app.enableCors({ origin: process.env.FRONTEND_URL || 'http://localhost:3000' });
+  app.enableCors({
+    origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+  });
   app.setGlobalPrefix('api');
 
   app.useGlobalPipes(
@@ -45,4 +51,4 @@ async function bootstrap() {
   logger.log(`Application running on: http://localhost:${port}/api`);
 }
 
-bootstrap();
+void bootstrap();
