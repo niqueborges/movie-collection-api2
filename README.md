@@ -15,7 +15,6 @@ REST API for managing movies, personal watchlists, and user reviews.
 - [Configuration](#configuration)
 - [Running the project](#running-the-project)
 - [Implemented endpoints](#implemented-endpoints)
-- [Next steps](#next-steps)
 - [Project structure](#project-structure)
 
 ---
@@ -228,46 +227,7 @@ After starting the project locally, access:
 | PATCH | `/reviews/:id` | JWT | Update a review rating |
 | DELETE | `/reviews/:id` | JWT | Delete a review |
 
----
 
-## Next steps
-
-### feature/movies (Person 2) - COMPLETED
-
-- [x] `Movie` Entity (title, description, year, genre, duration in seconds)
-- [x] `POST /movies` — register movie
-- [x] `GET /movies` — list with pagination, search by title, filter by genre/year, sorting
-- [x] `GET /movies/:id` — details + average rating + total reviews (public)
-- [x] `PUT /movies/:id` — update movie
-- [x] `DELETE /movies/:id` — delete movie (removes from lists and reviews in cascade)
-
-### feature/watchlist (Person 3) - COMPLETED
-
-- [x] `WatchlistItem` Entity
-- [x] `POST /watchlist` — add movie to personal watchlist
-- [x] `GET /watchlist` — list movies from the watchlist (paginated, with full movie data)
-- [x] `DELETE /watchlist/:movieId` — remove movie from the watchlist
-
-### feature/reviews (Person 4) - COMPLETED
-
-- [x] `Review` Entity (rating from 0 to 10, decimal)
-- [x] `POST /reviews` — rate a movie (or update if it already exists)
-- [x] `GET /reviews` — list reviews of the authenticated user (paginated)
-- [x] `PATCH /reviews/:id` — update rating (recalculates movie average)
-- [x] `DELETE /reviews/:id` — delete review (recalculates movie average)
-
-### Final integration (everyone)
-
-- [x] Input, output and error logs in controllers and services
-- [x] Unit tests (`UsersService`, `AuthService`, `MoviesService`, `ReviewsService`)
-- [x] Dockerfile
-- [x] Final README with all endpoints
-- [x] Swagger (interactive documentation and JSON export configured)
-- [ ] Merge of all branches into `develop`
-- [ ] Merge `develop` → `main`
-- [ ] Tag `v1.0.0`
-
----
 
 ## Project structure
 
@@ -292,8 +252,18 @@ src/
     movies.controller.ts
     movies.module.ts
     movies.service.ts
-  watchlist/          # to be implemented — feature/watchlist
-  reviews/            # to be implemented — feature/reviews
+  watchlist/          
+    dto/
+    entities/
+    watchlist.controller.ts
+    watchlist.module.ts
+    watchlist.service.ts
+  reviews/            
+    dto/
+    entities/
+    reviews.controller.ts
+    reviews.module.ts
+    reviews.service.ts
   app.module.ts
   main.ts
 docs/
