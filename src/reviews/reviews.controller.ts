@@ -13,7 +13,12 @@ import {
   Query,
   Logger,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+} from '@nestjs/swagger';
 import { ReviewsService } from './reviews.service';
 import { CreateReviewDto } from './dto/create-review.dto';
 import { UpdateReviewDto } from './dto/update-review.dto';
@@ -31,6 +36,12 @@ export class ReviewsController {
 
   constructor(private readonly reviewsService: ReviewsService) {}
 
+  @ApiOperation({ summary: 'Create or update a review for a movie' })
+  @ApiResponse({
+    status: 201,
+    description: 'Review successfully created/updated',
+    type: ResponseReviewDto,
+  })
   @Post()
   async create(
     @Body() createReviewDto: CreateReviewDto,
@@ -47,6 +58,11 @@ export class ReviewsController {
     return ReviewMapper.toResponse(review);
   }
 
+  @ApiOperation({ summary: 'List all reviews from the authenticated user' })
+  @ApiResponse({
+    status: 200,
+    description: 'Returns a paginated list of reviews',
+  })
   @Get('me')
   async findMyReviews(
     @Req() req: AuthenticatedRequest,
@@ -79,6 +95,12 @@ export class ReviewsController {
     };
   }
 
+  @ApiOperation({ summary: 'Update a specific review' })
+  @ApiResponse({
+    status: 200,
+    description: 'Review successfully updated',
+    type: ResponseReviewDto,
+  })
   @Patch(':id')
   async update(
     @Param('id') id: string,
@@ -95,6 +117,8 @@ export class ReviewsController {
     return ReviewMapper.toResponse(updatedReview);
   }
 
+  @ApiOperation({ summary: 'Delete a specific review' })
+  @ApiResponse({ status: 204, description: 'Review successfully deleted' })
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   async remove(
