@@ -209,6 +209,7 @@ After starting the project locally, access:
 | GET | `/movies/:id` | No | Movie details |
 | PUT | `/movies/:id` | JWT | Update movie information |
 | DELETE | `/movies/:id` | JWT | Delete a movie |
+| POST | `/movies/import` | JWT | Import movies from CSV or JSON file |
 
 ### Watchlist
 
@@ -223,7 +224,7 @@ After starting the project locally, access:
 | Method | Route | Protected | Description |
 |---|---|---|---|
 | POST | `/reviews` | JWT | Rate a movie |
-| GET | `/reviews` | JWT | List authenticated user reviews |
+| GET | `/reviews/me` | JWT | List authenticated user reviews |
 | PATCH | `/reviews/:id` | JWT | Update a review rating |
 | DELETE | `/reviews/:id` | JWT | Delete a review |
 
