@@ -1,5 +1,7 @@
 # Movie Collection API
 
+**Membros:** Monique Borges, Lucas Mateus, Vitor Alexandre
+
 REST API for managing movies, personal watchlists, and user reviews.
 
 - **Stack**: NestJS + TypeScript + PostgreSQL + TypeORM + JWT
@@ -116,10 +118,10 @@ After starting the project locally, access:
 
 ### Authentication
 
-| Method | Route | Protected | Description |
-|---|---|---|---|
-| POST | `/auth/register` | No | User registration |
-| POST | `/auth/login` | No | Login, returns JWT |
+| Method | Route              | Protected | Description        |
+| ------ | ------------------ | --------- | ------------------ |
+| POST   | `/auth/register` | No        | User registration  |
+| POST   | `/auth/login`    | No        | Login, returns JWT |
 
 #### POST /auth/register
 
@@ -164,10 +166,10 @@ After starting the project locally, access:
 
 ### Users
 
-| Method | Route | Protected | Description |
-|---|---|---|---|
-| GET | `/users/me` | JWT | Authenticated user profile |
-| PATCH | `/users/me` | JWT | Update profile name |
+| Method | Route         | Protected | Description                |
+| ------ | ------------- | --------- | -------------------------- |
+| GET    | `/users/me` | JWT       | Authenticated user profile |
+| PATCH  | `/users/me` | JWT       | Update profile name        |
 
 #### GET /users/me
 
@@ -202,33 +204,31 @@ After starting the project locally, access:
 
 ### Movies
 
-| Method | Route | Protected | Description |
-|---|---|---|---|
-| POST | `/movies` | JWT | Register movie |
-| GET | `/movies` | No | List movies with pagination and filters |
-| GET | `/movies/:id` | No | Movie details |
-| PUT | `/movies/:id` | JWT | Update movie information |
-| DELETE | `/movies/:id` | JWT | Delete a movie |
-| POST | `/movies/import` | JWT | Import movies from CSV or JSON file |
+| Method | Route              | Protected | Description                             |
+| ------ | ------------------ | --------- | --------------------------------------- |
+| POST   | `/movies`        | JWT       | Register movie                          |
+| GET    | `/movies`        | No        | List movies with pagination and filters |
+| GET    | `/movies/:id`    | No        | Movie details                           |
+| PUT    | `/movies/:id`    | JWT       | Update movie information                |
+| DELETE | `/movies/:id`    | JWT       | Delete a movie                          |
+| POST   | `/movies/import` | JWT       | Import movies from CSV or JSON file     |
 
 ### Watchlist
 
-| Method | Route | Protected | Description |
-|---|---|---|---|
-| POST | `/watchlist` | JWT | Add movie to watchlist |
-| GET | `/watchlist` | JWT | List movies in the watchlist |
-| DELETE | `/watchlist/:movieId` | JWT | Remove movie from watchlist |
+| Method | Route                   | Protected | Description                  |
+| ------ | ----------------------- | --------- | ---------------------------- |
+| POST   | `/watchlist`          | JWT       | Add movie to watchlist       |
+| GET    | `/watchlist`          | JWT       | List movies in the watchlist |
+| DELETE | `/watchlist/:movieId` | JWT       | Remove movie from watchlist  |
 
 ### Reviews
 
-| Method | Route | Protected | Description |
-|---|---|---|---|
-| POST | `/reviews` | JWT | Rate a movie |
-| GET | `/reviews/me` | JWT | List authenticated user reviews |
-| PATCH | `/reviews/:id` | JWT | Update a review rating |
-| DELETE | `/reviews/:id` | JWT | Delete a review |
-
-
+| Method | Route            | Protected | Description                     |
+| ------ | ---------------- | --------- | ------------------------------- |
+| POST   | `/reviews`     | JWT       | Rate a movie                    |
+| GET    | `/reviews/me`  | JWT       | List authenticated user reviews |
+| PATCH  | `/reviews/:id` | JWT       | Update a review rating          |
+| DELETE | `/reviews/:id` | JWT       | Delete a review                 |
 
 ## Project structure
 
@@ -253,13 +253,13 @@ src/
     movies.controller.ts
     movies.module.ts
     movies.service.ts
-  watchlist/          
+  watchlist/        
     dto/
     entities/
     watchlist.controller.ts
     watchlist.module.ts
     watchlist.service.ts
-  reviews/            
+  reviews/          
     dto/
     entities/
     reviews.controller.ts
@@ -281,13 +281,13 @@ docker-compose.yml
 
 ## Environment variables
 
-| Variable | Description | Example |
-|---|---|---|
-| `PORT` | API Port | `3000` |
-| `DATABASE_HOST` | Database host | `localhost` |
-| `DATABASE_PORT` | Database port | `5432` |
-| `DATABASE_NAME` | Database name | `movie_api` |
-| `DATABASE_USER` | Database user | `postgres` |
-| `DATABASE_PASSWORD` | Database password | `your_password` |
-| `JWT_SECRET` | JWT secret key | long and random string |
-| `JWT_EXPIRATION` | Token expiration | `1d`, `7d`, `12h` |
+| Variable              | Description       | Example                 |
+| --------------------- | ----------------- | ----------------------- |
+| `PORT`              | API Port          | `3000`                |
+| `DATABASE_HOST`     | Database host     | `localhost`           |
+| `DATABASE_PORT`     | Database port     | `5432`                |
+| `DATABASE_NAME`     | Database name     | `movie_api`           |
+| `DATABASE_USER`     | Database user     | `postgres`            |
+| `DATABASE_PASSWORD` | Database password | `your_password`       |
+| `JWT_SECRET`        | JWT secret key    | long and random string  |
+| `JWT_EXPIRATION`    | Token expiration  | `1d`, `7d`, `12h` |
